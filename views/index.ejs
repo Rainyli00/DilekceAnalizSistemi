@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dilekçe Analiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      margin-top: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      color: #2c3e50;
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      color: #7f8c8d;
+      font-size: 1.1em;
+      margin-bottom: 10px;
+      font-weight: 400;
+    }
+
+    .upload-area {
+      border: 3px dashed #667eea;
+      border-radius: 15px;
+      padding: 40px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      margin-bottom: 30px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .upload-area:hover {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+      transform: translateY(-2px);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header p {
+      color: #7f8c8d;
+      font-size: 1.1em;
+    }
+
+    .upload-section {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 30px;
+      border: 2px dashed #dee2e6;
+      transition: all 0.3s ease;
+    }
+
+    .upload-section:hover {
+      border-color: #667eea;
+      background: #f1f3f4;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      padding: 15px 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+
+    .file-input-wrapper:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .upload-btn {
+      background: linear-gradient(45deg, #2ecc71, #27ae60);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .upload-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+    }
+
+    .upload-btn:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result-section {
+      margin-top: 30px;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid #667eea;
+    }
+
+    .result-card h3 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+      font-size: 1.3em;
+    }
+
+    .result-card pre {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border: 1px solid #e9ecef;
+    }
+
+    .error-card {
+      background: #fff5f5;
+      border-left: 5px solid #e74c3c;
+      color: #c0392b;
+    }
+
+    .ai-card {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-left: 5px solid #ff6b6b;
+      color: white;
+    }
+
+    .ai-card h3 {
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .ai-results {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .ai-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .ai-item:last-child {
+      border-bottom: none;
+    }
+
+    .ai-item strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .ai-item span {
+      background: rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .ai-error {
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .ai-item-full {
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .ai-item-full:last-child {
+      border-bottom: none;
+    }
+
+    .ai-item-full strong {
+      color: #fff;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .dilekce-ozet {
+      background: rgba(255,255,255,0.15);
+      padding: 15px;
+      border-radius: 8px;
+      line-height: 1.6;
+      font-size: 0.95em;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .file-name {
+      margin-top: 10px;
+      color: #667eea;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        margin: 10px;
+        padding: 20px;
+      }
+      
+      .header h1 {
+        font-size: 2em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📄 Dilekçe Analiz Sistemi</h1>
+    </div>
+
+    <form action="/ocr" method="POST" enctype="multipart/form-data" id="ocrForm">
+      <div class="upload-section">
+        <div class="file-input-wrapper">
+          <input type="file" name="dosya" accept="image/*,.pdf,application/pdf" required id="fileInput">
+          <span>📸 Resim veya PDF Seç</span>
+        </div>
+        <div class="file-name" id="fileName"></div>
+        <br>
+        <button type="submit" class="upload-btn" id="submitBtn">
+          🚀 Analiz Et
+        </button>
+      </div>
+    </form>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analiz ediliyor, lütfen bekleyin...</p>
+    </div>
+
+    <% if (aiSonuc) { %>
+      <div class="result-section">
+        <div class="result-card ai-card">
+          <h3>📋 Dilekçe Analizi:</h3>
+          <div class="ai-results">
+            <% if (aiSonuc.error) { %>
+              <p class="ai-error">❌ <%= aiSonuc.error %></p>
+            <% } else { %>
+              <div class="ai-item">
+                <strong>👤 Ad Soyad:</strong> 
+                <span>
+                  <% if (aiSonuc.adSoyad && Array.isArray(aiSonuc.adSoyad)) { %>
+                    <% aiSonuc.adSoyad.forEach((ad, index) => { %>
+                      <%= ad %><% if (index < aiSonuc.adSoyad.length - 1) { %>, <% } %>
+                    <% }); %>
+                  <% } else { %>
+                    <%= aiSonuc.adSoyad || 'Bulunamadı' %>
+                  <% } %>
+                </span>
+              </div>
+              <div class="ai-item">
+                <strong>🆔 TC Kimlik:</strong> 
+                <span>
+                  <% if (aiSonuc.tcKimlik && Array.isArray(aiSonuc.tcKimlik)) { %>
+                    <% aiSonuc.tcKimlik.forEach((tc, index) => { %>
+                      <%= tc %><% if (index < aiSonuc.tcKimlik.length - 1) { %>, <% } %>
+                    <% }); %>
+                  <% } else { %>
+                    <%= aiSonuc.tcKimlik || 'Bulunamadı' %>
+                  <% } %>
+                </span>
+              </div>
+              <div class="ai-item">
+                <strong>📞 Telefon:</strong> 
+                <span>
+                  <% if (aiSonuc.telefon && Array.isArray(aiSonuc.telefon)) { %>
+                    <% aiSonuc.telefon.forEach((tel, index) => { %>
+                      <%= tel %><% if (index < aiSonuc.telefon.length - 1) { %>, <% } %>
+                    <% }); %>
+                  <% } else { %>
+                    <%= aiSonuc.telefon || 'Bulunamadı' %>
+                  <% } %>
+                </span>
+              </div>
+              <div class="ai-item">
+                <strong>📋 Konu:</strong> 
+                <span><%= aiSonuc.konu || 'Bulunamadı' %></span>
+              </div>
+              <div class="ai-item">
+                <strong>📄 Dilekçe Türü:</strong> 
+                <span><%= aiSonuc.tur || 'Bulunamadı' %></span>
+              </div>
+              <div class="ai-item">
+                <strong>📅 Tarih:</strong> 
+                <span><%= aiSonuc.tarih || 'Bulunamadı' %></span>
+              </div>
+              <div class="ai-item">
+                <strong>🏢 Hedef Kurum:</strong> 
+                <span><%= aiSonuc.kurum || 'Bulunamadı' %></span>
+              </div>
+              <div class="ai-item">
+                <strong>📋 Evrak Sayısı:</strong> 
+                <span><%= aiSonuc.evrakSayisi || 'Bulunamadı' %></span>
+              </div>
+              <% if (aiSonuc.dilekceOzet) { %>
+              <div class="ai-item-full">
+                <strong>📝 Dilekçe Özeti:</strong> 
+                <div class="dilekce-ozet"><%= aiSonuc.dilekceOzet %></div>
+              </div>
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (hata) { %>
+      <div class="result-section">
+        <div class="result-card error-card">
+          <h3>❌ Hata:</h3>
+          <p><%= hata %></p>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Copyright Kısmı -->
+  <footer style="text-align: center; margin-top: 40px; padding: 20px; color: rgba(255,255,255,0.8); font-size: 0.9em;">
+    <div style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border-radius: 15px; padding: 15px; display: inline-block;">
+      <p style="margin: 0; font-weight: 500;">
+        © 2025 <strong style="color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">Mehmet Emin Fındıkçı</strong>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const dosyaInput = document.getElementById('fileInput');
+    const dosyaAdi = document.getElementById('fileName');
+    const form = document.getElementById('ocrForm');
+    const load = document.getElementById('loading');
+    const gonderButon = document.getElementById('submitBtn');
+
+    dosyaInput.addEventListener('change', function(e) {
+      const dosya = e.target.files[0];
+      if (dosya) {
+        dosyaAdi.textContent = `Seçilen dosya: ${dosya.name}`;
+        dosyaAdi.style.display = 'block';
+      } else {
+        dosyaAdi.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', function() {
+      load.style.display = 'block';
+      gonderButon.disabled = true;
+      gonderButon.textContent = 'İşleniyor...';
+    });
+  </script>
+</body>
+</html>
